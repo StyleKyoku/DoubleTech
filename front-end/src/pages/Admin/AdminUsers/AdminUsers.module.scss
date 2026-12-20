@@ -1,1 +1,27 @@
+@use "../../../styles/mixins" as mx;
+@use "../../../styles/tokens" as t;
 
+.add-user-button {
+  @include mx.button-base(primary, sm);
+  min-width: 128px;
+  padding: t.space(2) t.space(5);
+  text-decoration: none;
+
+  &:hover {
+    background-color: t.color(thirdly);
+  }
+}
+
+.avatar {
+  border-radius: 50%;
+}
+
+.email {
+  overflow-wrap: anywhere;
+}
+
+.id-column {
+  width: 72px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}

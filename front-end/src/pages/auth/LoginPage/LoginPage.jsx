@@ -2,10 +2,22 @@ import React from "react";
 import styles from "./LoginPage.module.scss";
 
 import { useAuth } from "../../../context/AuthContext";
+import { getAuthFormErrors } from "../../../utils/authFormErrors";
+import { validateAuthForm } from "../../../utils/validateAuthForm";
+import { validateAvatar } from "../../../utils/validateAvatar";
+import AvatarField from "../../../components/AvatarField/AvatarField";
 
 import { Link, useNavigate } from "react-router-dom";
 
 import logo from "/assets/images/logo.svg";
+
+function RequiredInput({ placeholder, ...inputProps }) {
+  return (
+    <div className={styles["required-field"]}>
+      <input {...inputProps} placeholder={placeholder} aria-label={placeholder} required />
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -26,6 +38,8 @@ export default function LoginPage() {
   const [touched, setTouched] = React.useState({});
 
   const [errors, setErrors] = React.useState({});
+  const [formError, setFormError] = React.useState("");
+  const [avatarFile, setAvatarFile] = React.useState(null);
 
   React.useEffect(() => {
     if (!isAuth || !user) {
@@ -34,41 +48,6 @@ export default function LoginPage() {
 
     navigate(user.isAdmin ? "/admin" : "/profile", { replace: true });
   }, [isAuth, user, navigate]);
-
-  const validate = (data, mode) => {
-    const err = {};
-    if (!data.email) err.email = "Enter your email";
-    else if (!/^\S+@\S+\.\S+$/.test(data.email)) err.email = "Invalid e-mail";
-
-    if (!data.password) err.password = "Invalid password";
-    else if (data.password.length < 8) err.password = "Min 8 characters";
-
-    if (mode === "register") {
-      if (!data.name) err.name = "Enter your name";
-      else if (data.name.length < 3) err.name = "Min 3 characters";
-
-      if (!data.surname) err.surname = "Enter your surname";
-      else if (data.surname.length < 3) err.surname = "Min 3 characters";
-
-      if (!data.phone || !/^[\d\s()+-]{7,}$/.test(data.phone))
-        err.phone = "Invalid phone number";
-
-      if (!data.password) err.password = "Enter your password";
-      else if (data.password.length < 8) err.password = "Min 8 characters";
-      else if (
-        !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}/.test(
-          data.password,
-        )
-      ) {
-        err.password =
-          "Password must contain at least one uppercase letter, one lowercase letter, one number and one special character";
-      }
-      if (!data.confirmPassword) err.confirmPassword = "Confirm your password";
-      else if (data.password !== data.confirmPassword)
-        err.confirmPassword = "Passwords do not match";
-    }
-    return err;
-  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -80,15 +59,17 @@ export default function LoginPage() {
     };
 
     setFormData(nextData);
+    setFormError("");
 
     if (touched[name]) {
-      const error = validate(nextData, chooseAction)[name] || "";
+      const error = validateAuthForm(nextData, chooseAction)[name] || "";
       upsertFieldError(name, error);
     }
   };
 
   const handleBlur = (e) => {
     const { name, value } = e.target;
+    if (touched[name]) return;
 
     const nextData = {
       ...formData,
@@ -100,7 +81,7 @@ export default function LoginPage() {
       [name]: true,
     }));
 
-    const error = validate(nextData, chooseAction)[name] || "";
+    const error = validateAuthForm(nextData, chooseAction)[name] || "";
     upsertFieldError(name, error);
   };
 
@@ -114,8 +95,16 @@ export default function LoginPage() {
     });
   };
 
+  const handleAvatarChange = (file) => {
+    setAvatarFile(file);
+    upsertFieldError("avatar", validateAvatar(file));
+    setFormError("");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (authActionLoading) return;
+    setFormError("");
 
     const allTouched = Object.keys(formData).reduce(
       (acc, k) => ((acc[k] = true), acc),
@@ -123,7 +112,11 @@ export default function LoginPage() {
     );
     setTouched(allTouched);
 
-    const errs = validate(formData, chooseAction);
+    const errs = validateAuthForm(formData, chooseAction);
+    if (chooseAction === "register") {
+      const avatarError = validateAvatar(avatarFile);
+      if (avatarError) errs.avatar = avatarError;
+    }
     setErrors(errs);
 
     if (Object.keys(errs).length > 0) {
@@ -140,13 +133,13 @@ export default function LoginPage() {
           formData.email,
           formData.phone,
           formData.password,
+          avatarFile,
         );
       }
     } catch (error) {
-      setErrors((prev) => ({
-        ...prev,
-        form: error.message || "Something went wrong",
-      }));
+      const { fields, message } = getAuthFormErrors(error, chooseAction);
+      setErrors(fields);
+      setFormError(message);
     }
   };
 
@@ -167,7 +160,7 @@ export default function LoginPage() {
             onSubmit={handleSubmit}
             noValidate
           >
-            <input
+            <RequiredInput
               type="email"
               name="email"
               value={formData.email}
@@ -175,12 +168,11 @@ export default function LoginPage() {
               onBlur={handleBlur}
               className={styles["form-input"]}
               placeholder="e-mail"
-              required
             />
             <div className={styles["input-error"]}>
               {touched.email && errors.email ? errors.email : ""}
             </div>
-            <input
+            <RequiredInput
               type="password"
               name="password"
               value={formData.password}
@@ -188,7 +180,6 @@ export default function LoginPage() {
               onBlur={handleBlur}
               className={styles["form-input"]}
               placeholder="password"
-              required
             />
             <div className={styles["input-error"]}>
               {touched.password && errors.password ? errors.password : ""}
@@ -205,9 +196,11 @@ export default function LoginPage() {
                 remember me
               </label>
             </div>
-            <div className={styles["input-error"]}>{errors.form}</div>
+            <div className={styles["request-error"]} role="alert">
+              {formError}
+            </div>
             <button
-              disabled={authActionLoading || Object.keys(errors).length > 0}
+              disabled={authActionLoading}
               type="submit"
               className={styles["button-submit"]}
             >
@@ -224,7 +217,10 @@ export default function LoginPage() {
                 className={styles["login-button-reg"]}
                 onClick={() => {
                   setChooseAction("register");
+                  setTouched({});
                   setErrors({});
+                  setFormError("");
+                  setAvatarFile(null);
                 }}
               >
                 Create an account
@@ -233,12 +229,12 @@ export default function LoginPage() {
           </form>
         ) : (
           <form
-            className={styles["sign-form-container"]}
+            className={`${styles["sign-form-container"]} ${styles["register-form"]}`}
             onSubmit={handleSubmit}
             noValidate
           >
             <div className={styles["name-surname"]}>
-              <input
+              <RequiredInput
                 type="text"
                 name="name"
                 className={styles["form-input"]}
@@ -247,7 +243,7 @@ export default function LoginPage() {
                 onChange={handleChange}
                 onBlur={handleBlur}
               />
-              <input
+              <RequiredInput
                 type="text"
                 name="surname"
                 className={styles["form-input"]}
@@ -267,7 +263,7 @@ export default function LoginPage() {
                 </div>
               </div>
             </div>
-            <input
+            <RequiredInput
               type="text"
               name="phone"
               className={styles["form-input"]}
@@ -279,7 +275,15 @@ export default function LoginPage() {
             <div className={styles["input-error"]}>
               {touched.phone && errors.phone ? errors.phone : ""}
             </div>
-            <input
+            <div className={styles["avatar-slot"]}>
+              <AvatarField
+                file={avatarFile}
+                onChange={handleAvatarChange}
+                error={errors.avatar}
+                disabled={authActionLoading}
+              />
+            </div>
+            <RequiredInput
               type="email"
               name="email"
               className={styles["form-input"]}
@@ -291,7 +295,7 @@ export default function LoginPage() {
             <div className={styles["input-error"]}>
               {touched.email && errors.email ? errors.email : ""}
             </div>
-            <input
+            <RequiredInput
               type="password"
               name="password"
               className={styles["form-input"]}
@@ -303,7 +307,7 @@ export default function LoginPage() {
             <div className={styles["input-error"]}>
               {touched.password && errors.password ? errors.password : ""}
             </div>
-            <input
+            <RequiredInput
               type="password"
               name="confirmPassword"
               className={styles["form-input"]}
@@ -317,9 +321,11 @@ export default function LoginPage() {
                 ? errors.confirmPassword
                 : ""}
             </div>
-            <div className={styles["input-error"]}>{errors.form}</div>
+            <div className={styles["request-error"]} role="alert">
+              {formError}
+            </div>
             <button
-              disabled={authActionLoading || Object.keys(errors).length > 0}
+              disabled={authActionLoading}
               type="submit"
               className={styles["button-submit"]}
             >

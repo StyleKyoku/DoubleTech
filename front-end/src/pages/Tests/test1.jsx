@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import api from "../../api/api";
-import styles from "./test1.module.scss";
 
 function App() {
   const [users, setUsers] = useState([]);

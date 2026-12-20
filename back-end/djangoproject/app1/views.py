@@ -1,12 +1,13 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.generics import CreateAPIView
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from django.contrib.auth import authenticate
 
 from .models import UserInfo
-from .serializers import UserInfoSerializer, RegisterSerializer
+from .serializers import AdminUserCreateSerializer, UserInfoSerializer, RegisterSerializer
 
 
 class UserInfoAPI(APIView):
@@ -30,6 +31,11 @@ class UserInfoAPI(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
+
+
+class AdminUserCreateAPI(CreateAPIView):
+    permission_classes = [IsAdminUser]
+    serializer_class = AdminUserCreateSerializer
 
 
 class LoginAPI(APIView):

@@ -1,0 +1,35 @@
+@use "../../styles/tokens" as t;
+@use "../../styles/mixins" as mx;
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: t.space(2);
+  margin-top: t.space(4);
+
+  button {
+    @include mx.button-base(ghost);
+    padding: t.space(2) t.space(3);
+    border-radius: t.rad(sm);
+    background-color: t.color(background-light);
+    color: t.color(text-primary);
+    font-weight: t.font-weight(medium);
+    cursor: pointer;
+
+    &:hover {
+      background-color: t.color(background-hover);
+    }
+
+    &.active {
+      background-color: t.color(primary);
+      color: t.color(white);
+    }
+
+    &:disabled {
+      background-color: t.color(background-disabled);
+      color: t.color(text-disabled);
+      cursor: not-allowed;
+    }
+  }
+}

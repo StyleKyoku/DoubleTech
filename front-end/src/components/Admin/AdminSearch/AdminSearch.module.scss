@@ -1,0 +1,66 @@
+@use "../../../styles/tokens" as t;
+@use "../../../styles/mixins" as mx;
+
+.search {
+  position: relative;
+  min-width: 0;
+
+  input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: t.space(3) t.space(7);
+    border: 1px solid t.color(border-dark);
+    border-radius: t.rad(md);
+    background: t.color(white);
+    color: t.color(ink-900);
+    @include mx.fluid-text(small);
+
+    &::placeholder {
+      color: t.color(text-secondary);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: t.color(primary);
+    }
+
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+  }
+
+  .icon {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: t.space(3);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  button {
+    @include mx.button-base(ghost, sm);
+    position: absolute;
+    top: 50%;
+    right: t.space(2);
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: t.rad(sm);
+
+    img {
+      width: 12px;
+      height: 12px;
+    }
+
+    &:hover {
+      background-color: t.color(surface-3);
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.color(primary);
+    }
+  }
+}

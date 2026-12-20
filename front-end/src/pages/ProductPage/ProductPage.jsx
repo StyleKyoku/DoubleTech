@@ -179,10 +179,6 @@ export default function ProductPage() {
     navigate("/orders");
   }
 
-  const recommendedProducts = products
-    .filter((product) => product.id !== productData.id)
-    .slice(0, 6);
-
   return (
     <main className={styles["product-page"]}>
       <section className={styles["product-section"]}>

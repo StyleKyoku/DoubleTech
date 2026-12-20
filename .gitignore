@@ -1,0 +1,27 @@
+# JavaScript dependencies and generated output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Environment files and local credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.aws/
+
+# Python dependencies, caches, and local databases
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.sqlite3
+
+# Local editor and system files
+.DS_Store
+*.swp
+*~
+nano.*.save

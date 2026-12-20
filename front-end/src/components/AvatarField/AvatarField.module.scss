@@ -1,0 +1,89 @@
+@use "../../styles/tokens" as t;
+@use "../../styles/mixins" as mx;
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: t.space(2);
+  min-width: 0;
+  @include mx.fluid-text(small);
+  font-weight: t.font-weight(semibold);
+}
+
+.control {
+  position: relative;
+  min-width: 0;
+
+  input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    padding: t.space(2) t.space(7) t.space(2) t.space(2);
+    border: 1px solid t.color(border-dark);
+    border-radius: t.rad(md);
+    background: t.color(white);
+    color: t.color(text-secondary);
+    font: inherit;
+    font-weight: t.font-weight(regular);
+
+    &:focus {
+      outline: none;
+      border-color: t.color(primary);
+    }
+
+    &[aria-invalid="true"] {
+      border-color: t.color(danger);
+    }
+
+    &::file-selector-button {
+      @include mx.button-base(ghost, sm);
+      background-color: t.color(primary-light);
+      color: t.color(ink-900);
+      font-weight: t.font-weight(regular);
+      padding: t.space(1) t.space(2);
+      border-radius: t.rad(sm);
+      margin-inline-end: t.space(2);
+    }
+
+    &::file-selector-button:hover {
+      background-color: t.color(surface-4);
+    }
+  }
+}
+
+.remove {
+  @include mx.button-base(ghost, sm);
+  position: absolute;
+  top: 50%;
+  right: t.space(2);
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: t.rad(sm);
+  transition: background-color 150ms ease;
+
+  img {
+    display: block;
+    width: 12px;
+    height: 12px;
+  }
+
+  &:hover {
+    background-color: rgba(t.color(danger), 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.color(primary);
+  }
+}
+
+.hint {
+  color: t.color(surface-5);
+  font-weight: t.font-weight(regular);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  @include mx.fluid-text(small);
+  color: t.color(danger);
+  overflow-wrap: anywhere;
+}

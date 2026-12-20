@@ -84,7 +84,7 @@ const Sidebar = () => {
             <h2> Products area </h2>
           </div>
           <div className={styles["area-content-list"]}>
-            <NavLink to="/admin/products" className={linkClassName}>
+            <NavLink to="/admin/products" end className={linkClassName}>
               <ProductsIcon />
               Products
             </NavLink>
@@ -99,7 +99,7 @@ const Sidebar = () => {
             <h2> Users area </h2>
           </div>
           <div className={styles["area-content-list"]}>
-            <NavLink to="/admin/users" className={linkClassName}>
+            <NavLink to="/admin/users" end className={linkClassName}>
               <UsersIcon />
               Users
             </NavLink>

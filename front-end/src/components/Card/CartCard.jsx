@@ -13,7 +13,7 @@ const CartCard = ({ product }) => {
     return `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
   };
 
-  const { cartActionLoading, updateQuantity, removeFromCart } = useCart();
+  const { updateQuantity, removeFromCart } = useCart();
 
   return (
     <section className={styles["cart-card"]}>

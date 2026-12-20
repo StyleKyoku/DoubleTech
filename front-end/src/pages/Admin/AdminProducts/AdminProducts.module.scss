@@ -1,1 +1,12 @@
+@use "../../../styles/mixins" as mx;
+@use "../../../styles/tokens" as t;
 
+.add-product-button {
+  @include mx.button-base(primary, sm);
+  min-width: 128px;
+  padding: t.space(2) t.space(5);
+
+  &:hover {
+    background-color: t.color(thirdly);
+  }
+}

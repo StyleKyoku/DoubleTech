@@ -8,7 +8,9 @@
   justify-content: center;
   align-items: center;
 
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: t.space(4);
 
   background-color: t.color(canvas);
   background-image: url("/assets/images/login/login-bg.svg");
@@ -22,9 +24,9 @@
   flex-direction: column;
 
   box-sizing: border-box;
-  overflow: hidden;
-  width: 500px;
-  height: 800px;
+  width: min(500px, 100%);
+  min-width: 0;
+  min-height: 800px;
 
   background-color: t.color(surface-1);
   border-radius: t.rad(3xl);
@@ -32,11 +34,10 @@
   padding: t.space(8) t.space(xl);
 
   @include mx.mqDown(mb) {
-    min-height: 450px;
-    max-height: 600px;
-    width: 350px;
+    min-height: 600px;
+    width: min(350px, 100%);
 
-    padding: t.space(6) t.space(6);
+    padding: t.space(5);
   }
 
   .login-logo {
@@ -60,6 +61,28 @@
     margin-top: t.space(4);
     flex: 1 1 auto;
     min-height: 0;
+  }
+
+  .required-field {
+    min-width: 0;
+
+    .form-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  .register-form {
+    .form-input {
+      @include mx.fluid-text(body);
+      padding: t.space(3);
+    }
+
+    .avatar-slot {
+      min-width: 0;
+      margin-bottom: t.space(3);
+    }
   }
 
   .form-input {
@@ -196,37 +219,37 @@
     display: flex;
     gap: 0;
 
-    & .form-input {
-      box-sizing: border-box;
-      min-width: 0;
-      max-width: 100%;
+    .required-field {
+      flex: 1;
 
-      &:first-child {
+      &:first-child .form-input {
         border-radius: t.rad(lg) 0 0 t.rad(lg);
       }
 
-      &:last-child {
+      &:last-child .form-input {
         border-radius: 0 t.rad(lg) t.rad(lg) 0;
       }
     }
-
-    .name-surname-errors {
-      display: flex;
-      justify-content: space-between;
-      gap: t.space(4);
-    }
   }
 
-  .input-error {
-    height: 18px;
+  .name-surname-errors .one-field-error {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: t.space(2);
+  }
+
+  .input-error,
+  .request-error {
+    min-height: 18px;
     color: t.color(danger);
     @include mx.fluid-text(small);
     margin: 0;
     padding: 0;
+    overflow-wrap: anywhere;
+  }
 
-    &.one-field-error {
-      display: flex;
-      justify-content: space-between;
-    }
+  .request-error:not(:empty) {
+    border-inline-start: 2px solid t.color(danger);
+    padding: t.space(2) t.space(3);
   }
 }

@@ -1,0 +1,142 @@
+@use "../../../styles/tokens" as t;
+@use "../../../styles/mixins" as mx;
+
+.items-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  padding: 0 t.space(2);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+
+  .items-table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    @include mx.mqDown(mb) {
+      min-width: 600px;
+    }
+
+    th,
+    td {
+      @include mx.fluid-text(small);
+      padding: t.space(3) t.space(2);
+      min-width: 0;
+      border-bottom: 1px solid t.color(border-light);
+      text-align: left;
+      vertical-align: middle;
+
+      &:first-child {
+        width: 35%;
+        padding-left: 0;
+
+        @include mx.mqDown(mb) {
+          width: 25%;
+        }
+      }
+
+      &:last-child {
+        padding-right: 0;
+        text-align: right;
+      }
+    }
+
+    td.loading-item {
+      width: auto;
+      padding: t.space(6);
+      text-align: center;
+    }
+
+    th {
+      @include mx.fluid-text(small);
+      color: t.color(text-secondary);
+      font-weight: t.font-weight(semibold);
+      text-transform: uppercase;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: t.space(4);
+
+      @include mx.mqDown(mb) {
+        gap: t.space(2);
+      }
+
+      .item-image-wrapper {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        @include mx.mqDown(mb) {
+          width: 32px;
+          height: 32px;
+        }
+
+        .item-image {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .item-name {
+        @include mx.fluid-text(small);
+        font-weight: t.font-weight(semibold);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .item-old-price.on-sale {
+      color: t.color(primary);
+      font-weight: t.font-weight(semibold);
+    }
+
+    .item-status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: t.space(2) t.space(3);
+      border-radius: t.rad(md);
+
+      @include mx.fluid-text(small);
+      font-weight: t.font-weight(semibold);
+
+      &.on-sale {
+        color: t.color(primary);
+        background-color: t.color(primary-light);
+      }
+
+      &.regular {
+        color: t.color(text-secondary);
+        background-color: t.color(surface-3);
+      }
+    }
+
+    .item-edit-button {
+      @include mx.button-base(ghost, sm);
+      @include mx.fluid-text(small);
+      padding: t.space(2) t.space(6);
+      border: 1px solid t.color(border-dark);
+
+      @include mx.mqDown(mb) {
+        padding: t.space(2) t.space(4);
+      }
+
+      &:hover {
+        color: t.color(primary);
+        border-color: t.color(primary);
+      }
+    }
+  }
+}

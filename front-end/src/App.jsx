@@ -12,6 +12,10 @@ import ProfilePage from "./pages/account/ProfilePage/ProfilePage";
 import AccountSettings from "./pages/account/AccountSettings/AccountSettings";
 
 import AdminDashboard from "./pages/Admin/AdminDashboard/AdminDashboard";
+import AdminProducts from "./pages/Admin/AdminProducts/AdminProducts";
+import AdminAddProduct from "./pages/Admin/AdminProducts/AdminAddProduct/AdminAddProduct";
+import AdminUsers from "./pages/Admin/AdminUsers/AdminUsers";
+import AdminAddUser from "./pages/Admin/AdminUsers/AdminAddUser/AdminAddUser";
 import MyOrders from "./pages/account/OrdersPage/MyOrders";
 import ProductPage from "./pages/ProductPage/ProductPage";
 
@@ -38,6 +42,10 @@ export default function App() {
       <Route element={<ProtectedRoute adminOnly={true} />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="products" element={<AdminProducts />} />
+          <Route path="products/add" element={<AdminAddProduct />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="users/add" element={<AdminAddUser />} />
         </Route>
       </Route>
       <Route element={<EmptyLayout />}>
